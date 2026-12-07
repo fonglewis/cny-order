@@ -31,17 +31,17 @@ window.SITE_CONFIG = {
 
   // 產品資料：價格只用於畫面顯示，實際金額由後台 Code.gs 的 PRICES 計算，兩邊要一致。
   PRODUCTS: [
-    { k: 'roll', name: '小口酥蛋捲禮盒', price: 160, unit: '盒', img: 'images/roll2.jpg',
+    { k: 'roll', name: '小口酥蛋捲禮盒', price: 160, unit: '盒', img: 'roll2.jpg',
       note: '一盒 3 罐組合。', opts: ['原味、黑糖、原味魚酥', '原味、黑糖、辣味魚酥'] },
     // ⚠️ 待確認：名稱（宣傳單包裝寫「XO 干貝醬」）；⚠️ 待提供：照片（提供後填 img）。
     { k: 'scallop', name: '干貝醬禮盒', price: 240, unit: '盒', img: '',
       note: '一盒 2 罐，口味任擇（可兩罐同一口味）。', flav: ['原味', '小辣', '大辣', '堅果'] },
-    { k: 'snow', name: '雪Q餅禮盒', price: 80, unit: '盒', img: 'images/snow.jpg',
+    { k: 'snow', name: '雪Q餅禮盒', price: 80, unit: '盒', img: 'snow.jpg',
       note: '一盒 24 粒綜合：鹹蛋黃、巧克力、魚酥各八小包。', opts: ['綜合口味'] },
-    { k: 'chili', name: '鵝油辣椒醬', price: 70, unit: '罐', img: 'images/chili.jpg',
+    { k: 'chili', name: '鵝油辣椒醬', price: 70, unit: '罐', img: 'chili.jpg',
       note: '', opts: ['小辣', '大辣'] },
     // ⚠️ 待確認：規格「一包 10 粒」。
-    { k: 'sugar', name: '黑糖磚', price: 93, unit: '包', img: 'images/sugar2.jpg',
+    { k: 'sugar', name: '黑糖磚', price: 93, unit: '包', img: 'sugar2.jpg',
       note: '一包 10 粒。', opts: ['桂圓紅棗', '薑母黑糖'] }
   ]
 };
