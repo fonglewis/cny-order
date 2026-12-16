@@ -86,3 +86,21 @@ table.lines tfoot td{font-weight:900;font-size:18px;border-bottom:0;color:var(--
 .done{padding-top:20px;padding-bottom:40px}
 .oid{font-size:20px}
 .oid b{color:var(--red);letter-spacing:.04em}
+
+/* WhatsApp QR Code（頁首） */
+header .wa{display:inline-flex;align-items:center;gap:12px;margin:12px 0 0;padding:8px 16px 8px 8px;background:#fff;border:3px solid #25d366;border-radius:14px;color:#1f2a1f;text-decoration:none;font-weight:700;font-size:16px;line-height:1.4}
+header .wa img{display:block;width:120px;height:auto}
+header .wa small{font-weight:400;font-size:13px;color:#555}
+.walink{color:#128c4a;font-weight:700}
+
+/* 出貨日期提示、收貨資料欄位 */
+.ship{background:var(--gold-soft);border-left:4px solid var(--brand);border-radius:10px;padding:10px 14px;font-size:15px}
+.ship b{color:var(--red)}
+.ship p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+.f textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);font:inherit;font-size:16px;resize:vertical}
+.f label .opt{font-weight:400;color:var(--mute);font-size:13px}
+#churchOther{margin-top:8px}
+/* 有照片時右欄較窄：干貝醬口味選單排一行，加減鈕排下一行 */
+.pwrap .combo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pwrap .combo .step{grid-column:1}
+.pwrap .combo .del{grid-column:2;justify-self:end}

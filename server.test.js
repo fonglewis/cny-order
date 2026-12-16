@@ -62,13 +62,13 @@ function makeEnv(deadline) {
 }
 
 const BEFORE = new Date('2026-12-10T10:00:00+08:00');
-const base = () => ({ name: '測試 甲', phone: '91234567', church: '測試教會', items: {}, scallop: [] });
+const base = () => ({ name: '測試 甲', phone: '91234567', church: '測試教會', loc: '新界', items: {}, scallop: [] });
 const post = (env, body) => JSON.parse(env.ctx.doPost({ postData: { contents: JSON.stringify(body) } }).text);
 
 test('合法訂單：金額由伺服器重新計算，忽略前端金額', () => {
   const env = makeEnv();
   const d = base();
-  d.items = { 'roll|原味、黑糖、原味魚酥': 2, 'roll|原味、黑糖、辣味魚酥': 1, 'snow|綜合口味': 1, 'chili|小辣': 3, 'sugar|薑母黑糖': 2 };
+  d.items = { 'roll|原味、黑糖、原味魚酥': 2, 'roll|原味、黑糖、辣味魚酥': 1, 'snow|綜合口味': 1, 'chili|小辣': 3, 'sugar|黑糖薑母': 2 };
   d.scallop = [{ a: '原味', b: '堅果', q: 1 }];
   d.total = 1; d.price = 1; // 竄改的金額
   const r = env.ctx.handleOrder_(d, BEFORE);
@@ -145,11 +145,11 @@ test('截單後後台拒收；doGet 只回報是否收單', () => {
   assert.equal(g.open, false);
 });
 
-test('截單時間邊界：12:00:00 整拒收，11:59:59 接受', () => {
+test('截單時間邊界：2027/1/3 23:59:59 整拒收，23:59:58 接受', () => {
   const env = makeEnv();
   const d = base(); d.items = { 'snow|綜合口味': 1 };
-  assert.equal(env.ctx.handleOrder_(d, new Date('2026-12-30T11:59:59+08:00')).ok, true);
-  assert.equal(env.ctx.handleOrder_(d, new Date('2026-12-30T12:00:00+08:00')).closed, true);
+  assert.equal(env.ctx.handleOrder_(d, new Date('2027-01-03T23:59:58+08:00')).ok, true);
+  assert.equal(env.ctx.handleOrder_(d, new Date('2027-01-03T23:59:59+08:00')).closed, true);
 });
 
 test('訂單編號遞增；相同請求ID重送不會重複寫入', () => {
@@ -244,6 +244,23 @@ test('彙總：品項數量金額、蛋捲罐數、干貝醬各口味罐數，�
   assert.equal(s['小辣（罐）'].qty, 0);
   assert.equal(s['干貝醬 大辣＋大辣（盒）'].amount, 2 * 240);
   // 依教會統計使用 QUERY 公式
-  const q = Object.values(env.sheets['彙總'].formulas)[0];
-  assert.match(q, /^=IFERROR\(QUERY\(訂單!A2:[A-Z]+,"select E, count\(A\), sum\([A-Z]+\) where A starts with 'CNY-' and [A-Z]+ <> '取消' group by E/);
+  const fs = Object.values(env.sheets['彙總'].formulas);
+  assert.ok(fs.some((q) => /^=IFERROR\(QUERY\(訂單!A2:[A-Z]+,"select E, count\(A\), sum\([A-Z]+\) where A starts with 'CNY-' and [A-Z]+ <> '取消' group by E/.test(q)));
+  // 依收貨地點統計（F 欄）
+  assert.ok(fs.some((q) => /group by F order by F label F '收貨地點'/.test(q)));
+});
+
+test('收貨地點必選且只能是新界／九龍／香港島；備註會寫入', () => {
+  const env = makeEnv();
+  const bad1 = base(); bad1.loc = ''; bad1.items = { 'snow|綜合口味': 1 };
+  const bad2 = base(); bad2.loc = '澳門'; bad2.items = { 'snow|綜合口味': 1 };
+  for (const b of [bad1, bad2]) { const r = env.ctx.handleOrder_(b, BEFORE); assert.equal(r.ok, false); assert.match(r.error, /收貨地點/); }
+  const ok = base(); ok.loc = '香港島'; ok.church = '其他'; ok.memo = '請於週六下午送到'; ok.items = { 'snow|綜合口味': 1 };
+  assert.equal(env.ctx.handleOrder_(ok, BEFORE).ok, true);
+  const h = env.ctx.headers_();
+  const row = env.sheets['訂單'].data[1];
+  assert.equal(row[h.indexOf('收貨地點')], '香港島');
+  assert.equal(row[h.indexOf('所屬教會')], '其他');
+  assert.equal(row[h.indexOf('備註')], '請於週六下午送到');
+  assert.equal(h[h.length - 1], '請求ID');
 });

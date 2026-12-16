@@ -13,15 +13,16 @@
 
 // ===== 設定（改這裡）=====
 
-// ⚠️ 待確認：截單時間。宣傳單寫 12 月 30 日中午 12:00（香港時間 = UTC+8）。
-// 前台 docs/config.js 的 DEADLINE 要設成同一個時間。
-var DEADLINE = '2026-12-30T12:00:00+08:00';
+// 截單時間：2027 年 1 月 3 日（星期日）晚上 11:59（香港時間 = UTC+8）。
+// 前台 config.js 的 DEADLINE 要設成同一個時間。
+var DEADLINE = '2027-01-03T23:59:59+08:00';
 
-// ⚠️ 待確認：教會名單。留空陣列 [] 表示不檢查（前台用文字輸入）。
-// 若前台改用下拉選單，請把同一份名單貼在這裡，後台會拒收名單以外的值。
-var CHURCHES = [];
+// 所屬教會：前台是下拉選單＋「其他」（選其他時可自填教會名稱），所以後台只檢查有填、不限名單。
+// 收貨地點：必須是以下其中一個。前台 config.js 的 LOCATIONS 要一致。
+var LOCATIONS = ['新界', '九龍', '香港島'];
+var MEMO_MAX = 200;
 
-// 價格表（港幣）。前台 docs/config.js 也有一份，只用來顯示；以這裡為準。
+// 價格表（港幣）。前台 config.js 也有一份，只用來顯示；以這裡為準。
 var PRICES = { roll: 160, scallop: 240, snow: 80, chili: 70, sugar: 93 };
 
 var SCALLOP_FLAVORS = ['原味', '小辣', '大辣', '堅果'];
@@ -44,7 +45,7 @@ var SIMPLE_ITEMS = [
   { id: 'chili|小辣',                k: 'chili', title: '鵝油辣椒醬 小辣（罐）', label: '鵝油辣椒醬（小辣）' },
   { id: 'chili|大辣',                k: 'chili', title: '鵝油辣椒醬 大辣（罐）', label: '鵝油辣椒醬（大辣）' },
   { id: 'sugar|桂圓紅棗',            k: 'sugar', title: '黑糖磚 桂圓紅棗（包）', label: '黑糖磚（桂圓紅棗）' },
-  { id: 'sugar|薑母黑糖',            k: 'sugar', title: '黑糖磚 薑母黑糖（包）', label: '黑糖磚（薑母黑糖）' }
+  { id: 'sugar|黑糖薑母',            k: 'sugar', title: '黑糖磚 黑糖薑母（包）', label: '黑糖磚（黑糖薑母）' }
 ];
 
 // 干貝醬：口味一＋口味二不分先後，共 10 種組合，各一欄
@@ -59,12 +60,12 @@ function scallopPairs_() {
 }
 
 function headers_() {
-  var h = ['訂單編號', '送出時間（香港）', '收貨人', '手機', '隸屬教會'];
+  var h = ['訂單編號', '送出時間（香港）', '收貨人', '手機', '所屬教會', '收貨地點'];
   // 蛋捲兩欄
   h.push(SIMPLE_ITEMS[0].title, SIMPLE_ITEMS[1].title);
   scallopPairs_().forEach(function (p) { h.push('干貝醬 ' + p.a + '＋' + p.b + '（盒）'); });
   for (var i = 2; i < SIMPLE_ITEMS.length; i++) h.push(SIMPLE_ITEMS[i].title);
-  h.push('總金額', '狀態', '明細', '請求ID');
+  h.push('總金額', '狀態', '明細', '備註', '請求ID');
   return h;
 }
 
@@ -136,11 +137,13 @@ function validate_(d) {
 
   var name = clean_(d.name, 40);
   var church = clean_(d.church, 60);
+  var loc = clean_(d.loc, 20);
+  var memo = clean_(d.memo, MEMO_MAX);
   var phone = String(d.phone == null ? '' : d.phone).replace(/[\s-]/g, '');
   if (!name) errors.push('請填寫收貨人。');
   if (!/^[4-9]\d{7}$/.test(phone)) errors.push('手機號碼需為 8 位數字，第一位是 4–9。');
-  if (!church) errors.push('請填寫隸屬教會。');
-  else if (CHURCHES.length && CHURCHES.indexOf(church) < 0) errors.push('請從清單中選擇隸屬教會。');
+  if (!church) errors.push('請選擇所屬教會。');
+  if (LOCATIONS.indexOf(loc) < 0) errors.push('請選擇收貨地點。');
 
   // 一般品項
   var items = (d.items && typeof d.items === 'object') ? d.items : {};
@@ -188,7 +191,7 @@ function validate_(d) {
   if (!lines.length && !errors.length) errors.push('請至少選擇一項產品。');
 
   if (errors.length) return { ok: false, error: unique_(errors).join('\n') };
-  return { ok: true, order: { name: name, phone: phone, church: church, qty: qty, pairQty: pairQty, lines: lines, total: total } };
+  return { ok: true, order: { name: name, phone: phone, church: church, loc: loc, memo: memo, qty: qty, pairQty: pairQty, lines: lines, total: total } };
 }
 
 function buildRow_(orderId, now, o, rid) {
@@ -198,13 +201,14 @@ function buildRow_(orderId, now, o, rid) {
     text_(o.name),
     text_('+852 ' + o.phone.slice(0, 4) + ' ' + o.phone.slice(4)),
     text_(o.church),
+    text_(o.loc),
     o.qty[SIMPLE_ITEMS[0].id] || 0,
     o.qty[SIMPLE_ITEMS[1].id] || 0
   ];
   scallopPairs_().forEach(function (p) { row.push(o.pairQty[pairKey_(p.a, p.b)] || 0); });
   for (var i = 2; i < SIMPLE_ITEMS.length; i++) row.push(o.qty[SIMPLE_ITEMS[i].id] || 0);
   var detail = o.lines.map(function (l) { return l.label + ' × ' + l.q; }).join('；');
-  row.push(o.total, STATUS_DEFAULT, text_(detail), rid);
+  row.push(o.total, STATUS_DEFAULT, text_(detail), text_(o.memo || ''), rid);
   return row;
 }
 
@@ -298,8 +302,8 @@ function setup() {
   rows.push(['品項／選項', '數量', '單價', '金額']);
   var firstItemRow = rows.length + 1;
   var itemRowByHeader = {};
-  // 品項欄位從第 6 欄（F）開始，到「總金額」前一欄
-  for (var c = 6; c < h.indexOf('總金額') + 1; c++) {
+  // 品項欄位從第 7 欄（G）開始（F 是收貨地點），到「總金額」前一欄
+  for (var c = 7; c < h.indexOf('總金額') + 1; c++) {
     var title = h[c - 1];
     var key = title.indexOf('干貝醬') === 0 ? 'scallop' : title.indexOf('蛋捲') === 0 ? 'roll' :
       title.indexOf('雪Q餅') === 0 ? 'snow' : title.indexOf('辣椒') >= 0 ? 'chili' : 'sugar';
@@ -335,6 +339,9 @@ function setup() {
   });
   rows.push(['', '', '', '']);
 
+  rows.push(['依收貨地點統計', '', '', '']);
+  var locRow = rows.length + 1;
+  rows.push(['', '', '', ''], ['', '', '', ''], ['', '', '', ''], ['', '', '', ''], ['', '', '', '']);
   rows.push(['依教會統計', '', '', '']);
   var churchRow = rows.length + 1;
   rows.push(['', '', '', '']);
@@ -343,8 +350,12 @@ function setup() {
   // QUERY 會自己展開成多列：教會、訂單數、金額
   sum.getRange(churchRow, 1).setFormula(
     '=IFERROR(QUERY(訂單!A2:' + statusCol + ',"select E, count(A), sum(' + totalCol + ') where A starts with \'CNY-\' and ' +
-    statusCol + ' <> \'' + STATUS_CANCEL + '\' group by E order by E label E \'教會\', count(A) \'訂單數\', sum(' + totalCol + ') \'金額\'",0),"（尚無訂單）")');
+    statusCol + ' <> \'' + STATUS_CANCEL + '\' group by E order by E label E \'所屬教會\', count(A) \'訂單數\', sum(' + totalCol + ') \'金額\'",0),"（尚無訂單）")');
 
+  sum.getRange(locRow, 1).setFormula(
+    '=IFERROR(QUERY(訂單!A2:' + statusCol + ',"select F, count(A), sum(' + totalCol + ') where A starts with \'CNY-\' and ' +
+    statusCol + ' <> \'' + STATUS_CANCEL + '\' group by F order by F label F \'收貨地點\', count(A) \'訂單數\', sum(' + totalCol + ') \'金額\'",0),"（尚無訂單）")');
+  sum.getRange(locRow, 3, 5, 1).setNumberFormat('"$"#,##0');
   sum.getRange('A1').setFontWeight('bold').setFontSize(13);
   sum.getRange('A6:D6').setFontWeight('bold').setBackground('#FDEED0');
   sum.getRange('D:D').setNumberFormat('"$"#,##0');

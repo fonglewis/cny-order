@@ -19,6 +19,7 @@
     <h1>匠愛家園禮盒訂購</h1>
     <p class="slogan">讓春節多一份愛心<br><small>一份年節禮物・一份支持・讓愛延續</small></p>
     <p class="due" id="due"></p>
+    <a class="wa" id="waBox" target="_blank" rel="noopener" hidden><img id="waQr" width="435" height="475" alt="匠愛家園 Colifehome WhatsApp QR Code"><span>WhatsApp 查詢<br><small>掃描 QR Code，或用手機直接點此</small></span></a>
   </div>
 </header>
 
@@ -28,7 +29,6 @@
   <section class="card intro" aria-label="活動說明">
     <ul>
       <li>所得用於支持匠愛家園「陪伴弱勢朋友：學習・工作・重建新生」。</li>
-      <li>由匠愛家園直送各教會，不需填寫地址。</li>
       <li>付款方式：<span id="payment"></span></li>
     </ul>
   </section>
@@ -39,6 +39,7 @@
 
     <h2>2. 收貨資料</h2>
     <div class="card f">
+      <div class="ship" id="ship"></div>
       <div class="two">
         <div>
           <label for="name">收貨人 <span aria-hidden="true">*</span></label>
@@ -52,9 +53,19 @@
         </div>
       </div>
       <div>
-        <label for="church">隸屬教會 <span aria-hidden="true">*</span></label>
-        <div id="churchSlot"><input id="church" name="church" maxlength="60" required></div>
+        <label for="church">所屬教會 <span aria-hidden="true">*</span></label>
+        <select id="church" name="church" required><option value="">請選擇教會</option></select>
+        <input id="churchOther" name="churchOther" maxlength="60" placeholder="其他" aria-label="其他教會名稱（選填）" hidden>
         <div class="err" id="err-church" aria-live="polite"></div>
+      </div>
+      <div>
+        <label for="loc">收貨地點 <span aria-hidden="true">*</span></label>
+        <select id="loc" name="loc" required><option value="">請選擇收貨地點</option></select>
+        <div class="err" id="err-loc" aria-live="polite"></div>
+      </div>
+      <div>
+        <label for="memo">備註 <small class="opt">（選填）</small></label>
+        <textarea id="memo" name="memo" rows="3" maxlength="200"></textarea>
       </div>
       <!-- 機器人陷阱欄位：真人看不到也不會填 -->
       <div class="hp" aria-hidden="true"><label for="website">網站</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
@@ -70,6 +81,8 @@
     <p class="oid">訂單編號：<b id="doneId"></b></p>
     <p class="note">請記下或截圖保存訂單編號。</p>
     <div id="doneLines"></div>
+    <div class="who" id="doneWho"></div>
+    <p class="note" id="donePay"></p>
     <p>如需修改請聯絡：<span id="doneContact"></span></p>
     <button type="button" class="add" id="again">再訂一筆</button>
   </div>
