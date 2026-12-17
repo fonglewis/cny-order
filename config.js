@@ -4,7 +4,7 @@
  */
 window.SITE_CONFIG = {
   // Apps Script 網頁應用程式網址（部署後取得，以 /exec 結尾）。
-  ENDPOINT: '',
+  ENDPOINT: 'https://script.google.com/macros/s/AKfycbz6dVk60WRycD4hz9yl2AML8t0Ew9xGZTJo6E539cv2wopqeCLGWeScpGT2u-MRBpld/exec',
 
   // 截單時間（香港時間 +08:00）：2027 年 1 月 3 日（星期日）晚上 11:59。
   // 必須和 Code.gs 的 DEADLINE 相同。
