@@ -54,9 +54,8 @@ window.SITE_CONFIG = {
     { k: 'chili', name: '鵝油辣椒醬', price: 70, unit: '罐', img: 'chili2.jpg',
       alt: '兩罐紙封頂的鵝油辣椒醬，米色與紅色標籤各一',
       note: '獨立玻璃瓶包裝。', opts: ['小辣', '大辣'] },
-    // ⚠️ 待確認：規格「一包 10 粒」。
     { k: 'sugar', name: '黑糖磚', price: 93, unit: '包', img: 'sugar3.jpg',
       alt: '黑糖薑母與桂圓紅棗黑糖磚各一包',
-      note: '一包 10 粒。', opts: ['桂圓紅棗', '黑糖薑母'] }
+      note: '', opts: ['桂圓紅棗', '黑糖薑母'] }
   ]
 };
