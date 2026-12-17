@@ -56,6 +56,6 @@ window.SITE_CONFIG = {
       note: '獨立玻璃瓶包裝。', opts: ['小辣', '大辣'] },
     { k: 'sugar', name: '黑糖磚', price: 93, unit: '包', img: 'sugar3.jpg',
       alt: '黑糖薑母與桂圓紅棗黑糖磚各一包',
-      note: '', opts: ['桂圓紅棗', '黑糖薑母'] }
+      note: '一包 10 粒。', opts: ['桂圓紅棗', '黑糖薑母'] }
   ]
 };
