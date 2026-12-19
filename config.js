@@ -11,7 +11,7 @@ window.SITE_CONFIG = {
   DEADLINE: '2027-01-03T23:59:59+08:00',
 
   // 全部確認完成後改成 true，頁首的「預覽版」標籤才會消失。
-  LAUNCH_READY: false,
+  LAUNCH_READY: true,
 
   // 付款方式
   PAYMENT_TEXT: '收貨後再另行公佈。',
