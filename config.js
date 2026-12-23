@@ -6,9 +6,9 @@ window.SITE_CONFIG = {
   // Apps Script 網頁應用程式網址（部署後取得，以 /exec 結尾）。
   ENDPOINT: 'https://script.google.com/macros/s/AKfycbz6dVk60WRycD4hz9yl2AML8t0Ew9xGZTJo6E539cv2wopqeCLGWeScpGT2u-MRBpld/exec',
 
-  // 截單時間（香港時間 +08:00）：2027 年 1 月 3 日（星期日）晚上 11:59。
+  // 截單時間（香港時間 +08:00）：2027 年 1 月 3 日（星期日）中午 12:00。
   // 必須和 Code.gs 的 DEADLINE 相同。
-  DEADLINE: '2027-01-03T23:59:59+08:00',
+  DEADLINE: '2027-01-03T12:00:00+08:00',
 
   // 全部確認完成後改成 true，頁首的「預覽版」標籤才會消失。
   LAUNCH_READY: true,
