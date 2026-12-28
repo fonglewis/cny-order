@@ -71,7 +71,7 @@
       (C.PICKUP_DATE_TEXT ? '<div><b>取貨日期：</b>' + esc(C.PICKUP_DATE_TEXT) + '</div>' : '') +
       (C.SHIP_NOTE ? '<p>' + esc(C.SHIP_NOTE) + '</p>' : '');
   } else { $('ship').hidden = true; }
-  // 所屬教會：清單＋「其他」（選其他時教會名稱選填）
+  // 所屬教會及收貨地址：清單＋「其他」（選其他時教會名稱選填）
   var OTHER = '其他';
   $('church').innerHTML += (C.CHURCHES || []).map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') +
     '<option value="' + OTHER + '">其他（請自行輸入）</option>';
@@ -84,8 +84,6 @@
     var v = $('church').value;
     return v === OTHER ? ($('churchOther').value.trim() || OTHER) : v;
   }
-  // 收貨地點
-  $('loc').innerHTML += (C.LOCATIONS || []).map(function (l) { return '<option>' + esc(l) + '</option>'; }).join('');
 
   // ---------- 產品卡片 ----------
   function stepper(attr, idx, value, label) {
@@ -201,7 +199,7 @@
     if (this.value !== f) this.value = f;
     setErr('phone', '');
   });
-  ['name', 'church', 'loc'].forEach(function (id) {
+  ['name', 'church'].forEach(function (id) {
     document.addEventListener('input', function (e) { if (e.target.id === id) setErr(id, ''); });
     document.addEventListener('change', function (e) { if (e.target.id === id) setErr(id, ''); });
   });
@@ -212,14 +210,13 @@
   }
   function validate() {
     var first = null, ok = true;
-    var name = $('name').value.trim(), church = $('church').value, loc = $('loc').value, phone = phoneDigits();
+    var name = $('name').value.trim(), church = $('church').value, phone = phoneDigits();
     var fail = function (id, msg) { setErr(id, msg); ok = false; if (!first) first = $(id); };
     if (!name) fail('name', '請填寫收貨人。'); else setErr('name', '');
     if (!phone) fail('phone', '請填寫手機號碼。');
     else if (!/^[4-9]\d{7}$/.test(phone)) fail('phone', '手機號碼需為 8 位數字，第一位是 4–9。');
     else setErr('phone', '');
-    if (!church) fail('church', '請選擇所屬教會。'); else setErr('church', '');
-    if (!loc) fail('loc', '請選擇收貨地點。'); else setErr('loc', '');
+    if (!church) fail('church', '請選擇所屬教會及收貨地址。'); else setErr('church', '');
     if (!lines().length) {
       showMsg('請至少選擇一項產品。');
       ok = false;
@@ -262,7 +259,7 @@
       name: $('name').value.trim(),
       phone: phoneDigits(),
       church: churchValue(),
-      loc: $('loc').value,
+      loc: '', // 收貨地點欄已拆除，後台接受空白
       memo: $('memo').value.trim().slice(0, 200),
       items: items,
       scallop: combos.filter(function (c) { return c.q > 0; }).map(function (c) { return { a: c.a, b: c.b, q: c.q }; }),
@@ -271,7 +268,7 @@
   }
   function whoHtml(d) {
     return '<p class="who">收貨人：' + esc(d.name) + '<br>手機：' + esc(fmtPhone(d.phone)) +
-      '<br>所屬教會：' + esc(d.church) + '<br>收貨地點：' + esc(d.loc) +
+      '<br>所屬教會及收貨地址：' + esc(d.church) +
       (d.memo ? '<br>備註：' + esc(d.memo) : '') + '</p>';
   }
   function openConfirm() {

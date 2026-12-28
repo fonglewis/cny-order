@@ -118,7 +118,6 @@ for (const [label, opts] of [['電腦', { viewport: { width: 1280, height: 900 }
     // 手機錯誤：7 位數、開頭 1、含英文
     await page.locator('#name').fill('測試 甲');
     await page.locator('#church').selectOption('基督教復興教會');
-    await page.locator('#loc').selectOption('新界');
     await page.locator('#memo').fill('測試備註');
     for (const bad of ['9123456', '11234567']) {
       await page.locator('#phone').fill(bad);
@@ -138,8 +137,8 @@ for (const [label, opts] of [['電腦', { viewport: { width: 1280, height: 900 }
     assert.match(body, /\$1,250/);
     assert.match(body, /干貝醬禮盒（大辣＋大辣）/);
     assert.match(body, /\+852 9123 4567/);
-    assert.match(body, /所屬教會：基督教復興教會/);
-    assert.match(body, /收貨地點：新界/);
+    assert.match(body, /所屬教會及收貨地址：基督教復興教會/);
+    assert.doesNotMatch(body, /收貨地點/);
     assert.match(body, /備註：測試備註/);
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${label}-確認.png`) });
     assert.equal(backend.rows.length, 0); // 還沒按確認，不會送出
@@ -165,7 +164,6 @@ test('網路斷線後重按確認送出：只產生一筆訂單', async () => {
   await page.locator('#name').fill('測試 乙');
   await page.locator('#phone').fill('61234567');
   await page.locator('#church').selectOption('其他');
-  await page.locator('#loc').selectOption('九龍');
   await page.locator('#submit').click();
   await page.getByRole('button', { name: '確認送出' }).click();
   await page.getByText(/網路連線失敗/).waitFor();
@@ -175,7 +173,7 @@ test('網路斷線後重按確認送出：只產生一筆訂單', async () => {
   assert.equal(backend.rows.length, 1);
   assert.equal(backend.bodies[0].requestId, backend.bodies[1].requestId);
   assert.equal(backend.bodies[0].church, '其他'); // 選其他但沒填名稱
-  assert.equal(backend.bodies[0].loc, '九龍');
+  assert.equal(backend.bodies[0].loc, '');
   await context.close();
 });
 
@@ -198,7 +196,6 @@ test('後台回報已截止（前台時間未到）：顯示截止訊息', async
   await page.locator('#name').fill('測試');
   await page.locator('#phone').fill('51234567');
   await page.locator('#church').selectOption('迦密山堂');
-  await page.locator('#loc').selectOption('香港島');
   await page.locator('#submit').click();
   await page.getByRole('button', { name: '確認送出' }).click();
   await page.locator('#closedMsg').waitFor();
