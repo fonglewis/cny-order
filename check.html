@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>後台檢查（暫時）</title></head>
+<body>
+<p>暫時的後台檢查頁，用完即刪。只送陷阱欄位有值的假資料，後台不會寫入訂單。</p>
+<button id="run" type="button">執行檢查</button>
+<pre id="out"></pre>
+<script src="config.js"></script>
+<script>
+document.getElementById('run').addEventListener('click', async function () {
+  var out = document.getElementById('out'); out.textContent = '';
+  var cases = [['空白收貨地點', ''], ['不在名單的收貨地點', '澳門']];
+  for (var i = 0; i < cases.length; i++) {
+    var body = { requestId: 'check-' + Date.now() + '-' + i, name: '測試訂單請忽略', phone: '90000000', church: '測試', loc: cases[i][1],
+      memo: '測試單，請勿出貨', items: { 'snow|綜合口味': 1 }, scallop: [], website: 'check' };
+    try {
+      var r = await fetch(window.SITE_CONFIG.ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' });
+      out.textContent += cases[i][0] + '：' + await r.text() + '\n';
+    } catch (e) { out.textContent += cases[i][0] + '：連線失敗 ' + e + '\n'; }
+  }
+  out.textContent += '檢查完畢';
+});
+</script>
+</body></html>
