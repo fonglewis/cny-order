@@ -21,7 +21,7 @@
     });
   }
   function money(n) {
-    return '$' + String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return 'HKD $' + String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
   function toInt(v) {
     var n = parseInt(String(v).replace(/\D/g, ''), 10);

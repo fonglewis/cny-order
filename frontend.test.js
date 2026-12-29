@@ -106,7 +106,7 @@ for (const [label, opts] of [['電腦', { viewport: { width: 1280, height: 900 }
     assert.match(await page.locator('#ship').textContent(), /2027 年 1 月 23 日/);
 
     await fillOrder(page);
-    assert.equal(await page.locator('#total').textContent(), '$1,250');
+    assert.equal(await page.locator('#total').textContent(), 'HKD $1,250');
     assert.equal(await page.locator('#cnt').textContent(), '已選 4 項、共 8 件');
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${label}-頁面.png`), fullPage: true });
 
@@ -134,7 +134,7 @@ for (const [label, opts] of [['電腦', { viewport: { width: 1280, height: 900 }
     await page.locator('#submit').click();
     await page.locator('#confirm').waitFor();
     const body = await page.locator('#confirmBody').textContent();
-    assert.match(body, /\$1,250/);
+    assert.match(body, /HKD \$1,250/);
     assert.match(body, /干貝醬禮盒（大辣＋大辣）/);
     assert.match(body, /\+852 9123 4567/);
     assert.match(body, /所屬教會及收貨地址：基督教復興教會/);
@@ -146,7 +146,7 @@ for (const [label, opts] of [['電腦', { viewport: { width: 1280, height: 900 }
     await page.getByRole('button', { name: '確認送出' }).click();
     await page.locator('#done').waitFor();
     assert.equal(await page.locator('#doneId').textContent(), 'CNY-0001');
-    assert.match(await page.locator('#doneLines').textContent(), /\$1,250/);
+    assert.match(await page.locator('#doneLines').textContent(), /HKD \$1,250/);
     assert.equal(await page.locator('#bar').isHidden(), true);
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${label}-完成.png`) });
 
